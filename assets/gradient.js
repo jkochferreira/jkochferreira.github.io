@@ -44,9 +44,14 @@
     'vec3 over(vec3 dst, vec4 s){return mix(dst, s.rgb, s.a);}',
     'void main(){',
     '  vec2 px = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y);',
-    // a gentle warp so the colours flow instead of only sliding
+    // travelling waves bend the colours, so they roll across the page like a slow swell
     '  vec2 q = px/uCanvas.x;',
-    '  px += uCanvas.x*.025*vec2(sin(q.y*3.1+uTime*.11), cos(q.x*2.7-uTime*.09));',
+    '  float T = uTime*.32;',
+    '  vec2 w1 = vec2(sin(q.y*2.2 + T), cos(q.x*1.8 - T*.8));',
+    '  q += .09*w1;',
+    '  vec2 w2 = vec2(sin(q.y*3.7 - T*1.3 + 1.7), cos(q.x*3.1 + T*1.1 + .6));',
+    '  q += .05*w2;',
+    '  px = q*uCanvas.x;',
     '  vec3 c = vec3(199.,194.,208.)/255.;',
     // painted bottom layer first (CSS lists the top layer first)
     '  c = over(c, blob(px, vec3(217.,238.,223.)/255., 1.,  vec2(4.,-6.),  vec2(56.,35.), vec2(7.,4.),  .045, 0.0));',
@@ -105,7 +110,9 @@
     // shader works in css px; gl_FragCoord is in canvas px, so pass the canvas size and scale the page
     var t = (now - start) / 1000;
     gl.uniform2f(u.uCanvas, canvas.width, canvas.height);
-    gl.uniform2f(u.uBody, document.body.scrollWidth * SCALE, document.body.scrollHeight * SCALE);
+    // the colour masses are sized to the top of the page (about 1.6 screens), not the whole page,
+    // so they are small enough for the waves to visibly bend them
+    gl.uniform2f(u.uBody, W * SCALE, Math.max(window.innerHeight * 1.6, 1100) * SCALE);
     gl.uniform1f(u.uTime, t);
     gl.uniform4f(u.uFade, fade[0] * SCALE, fade[1] * SCALE, fade[2] * SCALE, fade[3] * SCALE);
     gl.uniform1f(u.uFadeEnd, fade[4] * SCALE);
