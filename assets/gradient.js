@@ -46,11 +46,11 @@
     '  vec2 px = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y);',
     // travelling waves bend the colours, so they roll across the page like a slow swell
     '  vec2 q = px/uCanvas.x;',
-    '  float T = uTime*.4;',
+    '  float T = uTime*.5;',
     '  vec2 w1 = vec2(sin(q.y*2.2 + T), cos(q.x*1.8 - T*.8));',
-    '  q += .16*w1;',
+    '  q += .26*w1;',
     '  vec2 w2 = vec2(sin(q.y*3.7 - T*1.3 + 1.7), cos(q.x*3.1 + T*1.1 + .6));',
-    '  q += .08*w2;',
+    '  q += .13*w2;',
     '  px = q*uCanvas.x;',
     '  vec3 c = vec3(199.,194.,208.)/255.;',
     // painted bottom layer first (CSS lists the top layer first)
