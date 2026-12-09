@@ -2,12 +2,17 @@
   Moving background gradient.
   The same six colour blobs as the static CSS background, drawn with WebGL so they drift slowly,
   with a light film grain. The white fade at the bottom scrolls with the page, as before.
-  Fade stops come from the script tag: data-fade="320,600,880,1150,1400" (px from the top of the page).
+  Options on the script tag:
+    data-fade="320,600,880,1150,1400"  white fade stops, px from the top (or % of the canvas: "35%,…"), or "none"
+    data-target=".intro__stage"        paint inside that element (its CSS gradient is replaced) instead of the page top
+    data-fixed                         a full-screen canvas that stays put while the page moves (Playground)
   With reduced motion it is drawn once and stays still; without WebGL the static CSS background stays.
 */
 (function () {
   var script = document.currentScript;
-  var fade = (script && script.dataset.fade || '320,600,880,1150,1400').split(',').map(Number);
+  var opts = (script && script.dataset) || {};
+  var fadeRaw = (opts.fade || '320,600,880,1150,1400');
+  var fixed = 'fixed' in opts;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var canvas = document.createElement('canvas');
@@ -19,7 +24,10 @@
   var css = document.createElement('style');
   css.textContent =
     '.bg-gradient{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;display:block}' +
+    '.bg-gradient--fill{height:100%}' +
+    '.bg-gradient--fixed{position:fixed;height:100%}' +
     'html.has-bg-gradient body{background:#fff !important}' +
+    '.bg-gradient-host{background-image:none !important}' +
     'body{position:relative}';
   document.head.appendChild(css);
 
@@ -95,11 +103,18 @@
 
   // Drawn at reduced resolution: the image is soft, so it scales up without showing it
   var SCALE = 0.5;
-  var W = 0, H = 0;
+  var W = 0, H = 0, host = null, fade = [];
   function size() {
-    W = document.documentElement.clientWidth;
-    H = Math.min(fade[fade.length - 1] + 40, document.body.scrollHeight);
-    canvas.style.height = H + 'px';
+    if (host) { W = host.clientWidth; H = host.clientHeight; }
+    else if (fixed) { W = document.documentElement.clientWidth; H = window.innerHeight; }
+    else {
+      W = document.documentElement.clientWidth;
+      H = Math.min(parseFloat(fadeRaw.split(',').pop()) + 40, document.body.scrollHeight);
+      canvas.style.height = H + 'px';
+    }
+    fade = fadeRaw === 'none' ? [1e6, 2e6, 3e6, 4e6, 5e6] : fadeRaw.split(',').map(function (v) {
+      return v.indexOf('%') > -1 ? parseFloat(v) / 100 * H : parseFloat(v);
+    });
     canvas.width = Math.round(W * SCALE);
     canvas.height = Math.round(H * SCALE);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -110,9 +125,10 @@
     // shader works in css px; gl_FragCoord is in canvas px, so pass the canvas size and scale the page
     var t = (now - start) / 1000;
     gl.uniform2f(u.uCanvas, canvas.width, canvas.height);
-    // the colour masses are sized to the top of the page (about 1.6 screens), not the whole page,
-    // so they are small enough for the waves to visibly bend them
-    gl.uniform2f(u.uBody, W * SCALE, Math.max(window.innerHeight * 1.6, 1100) * SCALE);
+    // the colour masses are sized to the area they paint; on a page top that is about 1.6 screens,
+    // not the whole page, so they are small enough for the waves to visibly bend them
+    var refH = (host || fixed) ? H : Math.max(window.innerHeight * 1.6, 1100);
+    gl.uniform2f(u.uBody, W * SCALE, refH * SCALE);
     gl.uniform1f(u.uTime, t);
     gl.uniform4f(u.uFade, fade[0] * SCALE, fade[1] * SCALE, fade[2] * SCALE, fade[3] * SCALE);
     gl.uniform1f(u.uFadeEnd, fade[4] * SCALE);
@@ -131,8 +147,17 @@
   }
 
   function init() {
-    document.body.prepend(canvas);
-    document.documentElement.classList.add('has-bg-gradient');
+    host = opts.target ? document.querySelector(opts.target) : null;
+    if (opts.target && !host) return;
+    if (host) {
+      canvas.classList.add('bg-gradient--fill');
+      host.classList.add('bg-gradient-host');
+      host.prepend(canvas);
+    } else {
+      if (fixed) canvas.classList.add('bg-gradient--fixed');
+      document.body.prepend(canvas);
+      document.documentElement.classList.add('has-bg-gradient');
+    }
     size(); play();
     window.addEventListener('resize', function () { size(); draw(performance.now()); });
     window.addEventListener('load', function () { size(); draw(performance.now()); });
