@@ -82,27 +82,29 @@
     .nav__links a[aria-current="page"] { color: var(--ink); font-weight: 500; background-size: 0 2px; }
 
     /* Hero */
-    /* Allo (Josh Puckett, SIL Open Font License), self-hosted: the Friendly cut and its obliques, for the hero */
+    /* Allo (Josh Puckett, SIL Open Font License), self-hosted: the Friendly cut and its obliques, for the line under the hero */
     @font-face { font-family: "Allo"; src: url("/assets/fonts/allo/AlloVariableFriendly.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
     @font-face { font-family: "Allo"; src: url("/assets/fonts/allo/Allo-Oblique.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
     @font-face { font-family: "Allo"; src: url("/assets/fonts/allo/Allo-MediumOblique.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
     .hero {
       margin-top: clamp(120px, 19vh, 181px);
       max-width: 1104px;
-      font-family: "Allo", var(--sans);
-      font-weight: 500;
-      font-size: clamp(40px, 4.4vw, 76px);
-      line-height: 1.02;
-      letter-spacing: -0.035em;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(44px, 5.16vw, 89.147px);
+      line-height: 0.98;
+      letter-spacing: -0.017em;
       color: var(--ink);
     }
     .hero em { font-style: italic; }
     /* A short line about me under the hero */
     .intro-text {
       margin-top: 32px;
-      max-width: 640px;
-      font-size: 18px;
-      line-height: 1.55;
+      max-width: 660px;
+      font-family: "Allo", var(--sans);
+      font-size: 20px;
+      line-height: 1.5;
+      letter-spacing: -0.005em;
       color: var(--text);
     }
     .intro-text + .work-label { margin-top: clamp(48px, 8vh, 80px); }
