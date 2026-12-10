@@ -161,8 +161,9 @@
       .nav__links { gap: 32px; }
     }
     @media (max-width: 480px) {
-      .nav { height: 80px; }
-      .nav__links { gap: 20px; }
+      .nav { height: 80px; column-gap: 16px; }
+      .nav .nav__name, .nav .nav__links a { font-size: 14px; } /* so the name and the three links fit on one line */
+      .nav .nav__links { gap: 12px; }
     }
     @media (max-width: 599px) {
       .archive__item img { width: calc(var(--w, 300px) * .55); }
@@ -171,7 +172,7 @@
 </head>
 <body>
   <header class="nav">
-    <a class="nav__name" href="/" aria-label="Joana Koch Ferreira, home">JKF</a>
+    <a class="nav__name" href="/">Joana Koch Ferreira</a>
     <nav class="nav__links">
       <a href="/">Work</a>
       <a href="/playground.html" aria-current="page">Playground</a>

@@ -610,7 +610,9 @@
     }
 
     @media (max-width: 480px) {
-      .nav { height: 80px; }
+      .nav { height: 80px; column-gap: 16px; }
+      .nav .nav__name, .nav .nav__links a { font-size: 14px; } /* so the name and the three links fit on one line */
+      .nav .nav__links { gap: 12px; }
       .eyebrow { margin-top: 48px; }
       .hero { font-size: 40px; }
       .meta { grid-template-columns: 1fr; }
@@ -627,7 +629,7 @@
     <div class="intro__stage">
       <div class="page intro__inner" id="intro-inner">
         <nav class="nav">
-          <a class="nav__name" href="/" aria-label="Joana Koch Ferreira, home">JKF</a>
+          <a class="nav__name" href="/">Joana Koch Ferreira</a>
           <div class="nav__links">
             <a href="/" aria-current="page">Work</a>
             <a href="/playground.html">Playground</a>
