@@ -579,7 +579,26 @@
       -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
       mask-image: linear-gradient(to right, transparent 0%, #000 55%);
     }
-    @media (max-width: 1100px) { .intro__art { display: none; } }
+    /* Tablet: still on the right, smaller, with the title kept clear of it */
+    @media (max-width: 1100px) {
+      .intro__art { width: 32vw; }
+      .intro--simple .intro__title { max-width: 64%; }
+      .intro--simple .hero { text-wrap: balance; }
+    }
+    /* Phone: under the title, on the right */
+    @media (max-width: 700px) {
+      .intro--simple .intro__stage { display: flex; flex-direction: column; padding-bottom: 48px; }
+      .intro--simple .intro__title { max-width: none; }
+      .intro--simple .intro__inner { width: 100%; padding-bottom: 0; }
+      .intro__art {
+        position: static;
+        order: 2;
+        align-self: flex-end;
+        transform: none;
+        width: min(78vw, 400px);
+        margin: 32px var(--gutter) 0 0;
+      }
+    }
 
     /* Expired trial: the cursor hovers the Expired label and the popover opens, on a loop */
     .hover-demo { position: relative; aspect-ratio: 2880 / 1652; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px rgba(41, 0, 114, .08); }
